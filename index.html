@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중국어 단어 카드 게임</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+      background: linear-gradient(135deg, #eef2ff, #fff7ed);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #1f2937;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    .title {
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .progress {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 24px;
+      padding: 30px 18px;
+      margin-bottom: 22px;
+    }
+
+    .hanzi {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .pinyin {
+      font-size: 22px;
+      color: #2563eb;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; transform: none; }
+
+    .option {
+      background: #eef2ff;
+      color: #1e3a8a;
+      border: 2px solid transparent;
+    }
+
+    .option.correct {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #22c55e;
+    }
+
+    .option.wrong {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #ef4444;
+    }
+
+    .feedback {
+      min-height: 32px;
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .feedback.ok { color: #16a34a; }
+    .feedback.no { color: #dc2626; }
+
+    .example-box {
+      display: none;
+      background: #fff7ed;
+      border: 2px solid #fed7aa;
+      border-radius: 22px;
+      padding: 22px 16px;
+      margin-top: 16px;
+      margin-bottom: 18px;
+    }
+
+    .example-label {
+      font-size: 15px;
+      color: #9a3412;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .example-hanzi {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .example-pinyin {
+      font-size: 18px;
+      color: #2563eb;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .example-korean {
+      font-size: 17px;
+      color: #374151;
+      line-height: 1.5;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #fdba74;
+    }
+
+    .next-btn, .restart-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      margin-top: 10px;
+    }
+
+    .next-btn:hover, .restart-btn:hover { background: #1d4ed8; }
+    .result { display: none; }
+
+    .score {
+      font-size: 54px;
+      font-weight: 900;
+      color: #2563eb;
+      margin: 20px 0 8px;
+    }
+
+    .message {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .small-note {
+      font-size: 15px;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="quiz">
+      <div class="title">중국어 단어 카드 게임</div>
+      <div class="subtitle">위의 중국어 단어를 보고 알맞은 한국어 뜻을 고르세요.</div>
+      <div class="progress" id="progress"></div>
+
+      <div class="card">
+        <div class="hanzi" id="wordHanzi"></div>
+        <div class="pinyin" id="wordPinyin"></div>
+      </div>
+
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="example-box" id="exampleBox">
+        <div class="example-label">예문</div>
+        <div class="example-hanzi" id="exampleHanzi"></div>
+        <div class="example-pinyin" id="examplePinyin"></div>
+        <div class="example-korean" id="exampleKorean"></div>
+      </div>
+
+      <button class="next-btn" id="nextBtn" style="display:none;">다음!</button>
+    </section>
+
+    <section class="result" id="result">
+      <div class="title">학습 완료!</div>
+      <div class="score" id="score"></div>
+      <div class="message" id="message"></div>
+      <div class="small-note" id="resultNote"></div>
+      <button class="restart-btn" onclick="restartGame()">다시 하기</button>
+    </section>
+  </main>
+
+  <script>
+    const words = [
+      { hanzi: "為什麼", pinyin: "wèishénme", korean: "왜", exampleHanzi: "你為什麼喜歡夏天？", examplePinyin: "nǐ wèishénme xǐhuān xiàtiān", exampleKorean: "너는 왜 여름을 좋아해?" },
+      { hanzi: "怎麼樣", pinyin: "zěnmeyàng", korean: "어떠하다, 어때", exampleHanzi: "今天怎麼樣？", examplePinyin: "jīntiān zěnmeyàng", exampleKorean: "오늘 어때?" },
+      { hanzi: "怎麼", pinyin: "zěnme", korean: "어떻게", exampleHanzi: "你怎麼來？", examplePinyin: "nǐ zěnme lái", exampleKorean: "너는 어떻게 와?" },
+      { hanzi: "好不好", pinyin: "hǎo bù hǎo", korean: "좋다/안 좋다 (확인)", exampleHanzi: "這個好不好？", examplePinyin: "zhège hǎo bù hǎo", exampleKorean: "이거 좋아? / 이거 괜찮아?" },
+      { hanzi: "覺得", pinyin: "juéde", korean: "~라고 생각하다, 느끼다", exampleHanzi: "我覺得很熱。", examplePinyin: "wǒ juéde hěn rè", exampleKorean: "나는 덥다고 느껴. / 나는 덥다고 생각해." },
+      { hanzi: "很", pinyin: "hěn", korean: "매우, 아주", exampleHanzi: "今天很熱。", examplePinyin: "jīntiān hěn rè", exampleKorean: "오늘은 아주 더워." },
+      { hanzi: "喜歡", pinyin: "xǐhuān", korean: "좋아하다", exampleHanzi: "我喜歡夏天。", examplePinyin: "wǒ xǐhuān xiàtiān", exampleKorean: "나는 여름을 좋아해." },
+      { hanzi: "太…了", pinyin: "tài...le", korean: "너무 ~하다", exampleHanzi: "今天太熱了。", examplePinyin: "jīntiān tài rè le", exampleKorean: "오늘은 너무 더워." },
+      { hanzi: "夏天", pinyin: "xiàtiān", korean: "여름", exampleHanzi: "我喜歡夏天。", examplePinyin: "wǒ xǐhuān xiàtiān", exampleKorean: "나는 여름을 좋아해." },
+      { hanzi: "冬天", pinyin: "dōngtiān", korean: "겨울", exampleHanzi: "我喜歡冬天。", examplePinyin: "wǒ xǐhuān dōngtiān", exampleKorean: "나는 겨울을 좋아해." },
+      { hanzi: "冷", pinyin: "lěng", korean: "춥다", exampleHanzi: "今天很冷。", examplePinyin: "jīntiān hěn lěng", exampleKorean: "오늘은 추워." },
+      { hanzi: "熱", pinyin: "rè", korean: "덥다", exampleHanzi: "今天很熱。", examplePinyin: "jīntiān hěn rè", exampleKorean: "오늘은 더워." },
+      { hanzi: "有一點", pinyin: "yǒu yìdiǎn", korean: "조금, 약간", exampleHanzi: "今天有一點冷。", examplePinyin: "jīntiān yǒu yìdiǎn lěng", exampleKorean: "오늘은 조금 추워." },
+      { hanzi: "可是", pinyin: "kěshì", korean: "하지만, 그러나", exampleHanzi: "我喜歡夏天，可是太熱了。", examplePinyin: "wǒ xǐhuān xiàtiān, kěshì tài rè le", exampleKorean: "나는 여름을 좋아하지만 너무 더워." }
+    ];
+
+    let quizWords = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    function shuffle(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function startGame() {
+      quizWords = shuffle(words);
+      currentIndex = 0;
+      correctCount = 0;
+      answered = false;
+      document.getElementById("quiz").style.display = "block";
+      document.getElementById("result").style.display = "none";
+      showQuestion();
+    }
+
+    function getOptions(correctWord) {
+      const wrongAnswers = shuffle(words)
+        .filter(item => item.korean !== correctWord.korean)
+        .slice(0, 2)
+        .map(item => item.korean);
+      return shuffle([correctWord.korean, ...wrongAnswers]);
+    }
+
+    function showQuestion() {
+      answered = false;
+      const word = quizWords[currentIndex];
+      document.getElementById("progress").textContent = `${currentIndex + 1} / ${quizWords.length}`;
+      document.getElementById("wordHanzi").textContent = word.hanzi;
+      document.getElementById("wordPinyin").textContent = word.pinyin;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("exampleBox").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+
+      const optionsBox = document.getElementById("options");
+      optionsBox.innerHTML = "";
+      const options = getOptions(word);
+
+      options.forEach(optionText => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = optionText;
+        btn.onclick = () => checkAnswer(btn, optionText, word);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(button, selected, word) {
+      if (answered) return;
+      answered = true;
+
+      const allButtons = document.querySelectorAll(".option");
+      allButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === word.korean) btn.classList.add("correct");
+      });
+
+      const feedback = document.getElementById("feedback");
+
+      if (selected === word.korean) {
+        correctCount++;
+        feedback.textContent = "정답!";
+        feedback.className = "feedback ok";
+      } else {
+        button.classList.add("wrong");
+        feedback.textContent = "XX 오답!";
+        feedback.className = "feedback no";
+      }
+
+      showExample(word);
+      document.getElementById("nextBtn").style.display = "block";
+    }
+
+    function showExample(word) {
+      document.getElementById("exampleBox").style.display = "block";
+      document.getElementById("exampleHanzi").textContent = word.exampleHanzi;
+      document.getElementById("examplePinyin").textContent = word.examplePinyin;
+      document.getElementById("exampleKorean").textContent = word.exampleKorean;
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex < quizWords.length) showQuestion();
+      else showResult();
+    });
+
+    function showResult() {
+      const score = Math.round((correctCount / quizWords.length) * 100);
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("result").style.display = "block";
+      document.getElementById("score").textContent = `${score}점`;
+
+      if (score >= 70) {
+        document.getElementById("message").textContent = "정말 잘했어요!";
+        document.getElementById("resultNote").textContent = "중국어 단어를 아주 잘 기억하고 있어요. 계속 연습해 봅시다!";
+      } else {
+        document.getElementById("message").textContent = "다시 힘내요!";
+        document.getElementById("resultNote").textContent = "괜찮아요. 틀린 단어를 다시 보고 한 번 더 연습해 봅시다!";
+      }
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
